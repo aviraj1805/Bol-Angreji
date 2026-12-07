@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block page %}Speaking practice for engineering students{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/landing.css">{% endblock %}
+{% block body %}
+<section class="opening"><div class="opening-copy">
+<h1>Explain your ideas clearly, <em>from the classroom to your first interview.</em></h1>
+<p class="lead">Practise a lab handover, a project review or your first conversation with a recruiter.</p>
+<a class="button sample-cta" href="#sample">Try a sample lesson <span aria-hidden="true">→</span></a>
+</div>
+<div class="listening-desk" aria-label="Interactive project communication preview">
+<div class="desk-heading"><span>Project communication</span><span aria-hidden="true">● LIVE</span></div>
+<div class="signal-card"><span class="signal-label">RECRUITER PROMPT</span><h2>What did you personally contribute?</h2>
+<div class="signal-bars" aria-hidden="true">{% for h in [12,23,17,35,20,40,26,16,31,22,39,17,29,13] %}<i style="--bar:{{h}}px"></i>{% endfor %}</div></div>
+<div class="transport"><button type="button" id="preview" aria-label="Play recruiter prompt" disabled><span aria-hidden="true">▶</span></button><div><small>GUIDED PRACTICE</small><strong>Listen, answer, reflect</strong></div></div>
+<div class="desk-note"><b>01</b><span>Make your own action clear</span><span>↗</span></div>
+</div></section>
+<section class="spread" id="method"><div><p class="eyebrow">How practice works</p><h2>Hear it.<br><em>Try it. Reflect.</em></h2><p class="measure">A short guided example helps you notice one useful speaking move. Try a reply and see what made it clear.</p>
+</div>
+<div class="demo-sheet" id="sample"><p class="eyebrow">Sample lesson · Interview communication</p><h3>Meet a recruiter</h3><p class="prompt">“Tell me one thing you personally did in a project or placement.”</p><audio controls preload="none" aria-label="Hear Mira’s prompt" src="/static/dialogue/recruiter-1.mp3"></audio>
+<fieldset><legend>Which reply shows your contribution?</legend>
+<button type="button" class="demo-option" aria-pressed="false" data-answer="general">Our team worked hard on the project.</button>
+<button type="button" class="demo-option" aria-pressed="false" data-answer="specific">I marked the loose connectors with blue tape.</button></fieldset><p class="demo-feedback" role="status"></p></div></section>
+<section id="paths"><p class="eyebrow">Curriculum</p><h2>Choose your learning path.</h2>
+{% for name,desc,items in [('English Only','24 short lessons for clear sentences, useful questions and everyday conversations.',topics|map(attribute=0)|list),('English + Interview Communication','Everything in English Only, plus project stories, HR practice and role specific mock interviews.',['Introduce yourself','Explain a project','25 open-ended HR questions','Software / IT mock interview','Core engineering mock interview'])] %}
+<details class="curriculum"><summary><span class="path-glyph" aria-hidden="true">{{'01' if loop.first else '02'}}</span><span><strong>{{name}}</strong><small>{{desc}}</small><small class="module-count">{{items|length}} lessons and chapters · tap to preview syllabus</small></span><span class="expand" aria-hidden="true">+</span></summary><ul>{% for item in items %}<li>{{item}}</li>{% endfor %}</ul></details>{% endfor %}</section>
+<section class="project-studio" id="project"><h2>Explain a project.</h2>
+<p>Build a concise answer with three connected parts.</p><ol class="project-flow">{% for sentence in project.example.rstrip('.').split('. ') %}<li><strong>{{['Problem','My action','Result'][loop.index0]}}</strong><p>{{sentence}}.</p></li>{% endfor %}</ol></section>
+<section class="progress-strip"><div><h2>Your study record</h2><p>Return to your last lesson or revisit a completed topic.</p></div><div><strong>Example · English Only</strong><progress value="2" max="24" aria-label="2 of 24 topics complete"></progress><small>2 of 24 topics completed · Up next: Adjective</small></div></section>
+<section class="access-panel"><div><p class="eyebrow">{{'Private beta access' if config.PRIVATE_BETA else 'Test purchase'}}</p><h2>{{'Free with an invite.' if config.PRIVATE_BETA else 'Course access · ₹' ~ price}}</h2><p>{{'Both paths, mock interviews and your own saved progress.' if config.PRIVATE_BETA else 'Try your starting lesson free. Checkout is simulated.'}}</p></div><a class="button" href="/account{{'' if config.PRIVATE_BETA else '?mode=register'}}">{{'Sign in' if config.PRIVATE_BETA else 'Create account'}} ↗</a></section>
+<script defer src="/static/landing.js"></script>{% endblock %}
+
+{% block footer %}<footer class="studio-footer"><div><b>Bol Angreji</b><p>Guided explanations and audio for engineering students preparing for software and core roles.</p><small>Campus conversations · Project explanations · Interview communication</small></div><nav aria-label="Explore the studio"><a href="#sample">Sample lesson</a><a href="#paths">Learning paths</a><a href="#project">Project example</a></nav><div><strong>Member access</strong><a href="/account">Student sign-in →</a></div></footer>{% endblock %}

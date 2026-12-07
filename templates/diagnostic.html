@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block body %}
+{% set first=phase in ('intro','intro_retry','question') %}
+{% set step=1 if first else 3 if phase=='task' else 2 %}
+<section class="narrow assessment">
+  <p class="eyebrow">Speaking check · {{step}} of 3</p><progress aria-label="Task" max="3" value="{{step}}"></progress>
+  <h1>{{'Meet a classmate' if first else 'Explain a task' if step==3 else 'Find an event'}}</h1>
+  <form method="post" class="panel stack">
+    {{csrf()}}<input type="hidden" name="phase" value="{{phase}}">
+    {% if phase=='confirm' %}
+      <p class="speech-line">“We start at half past two this afternoon. Meet us at the library entrance.”</p>
+      <audio controls preload="metadata" aria-label="Event volunteer’s reply" src="/static/dialogue/event-1.mp3"></audio>
+      <fieldset><legend>Confirm what you heard or read.</legend>
+        {% for value,label in [('time','2:00 pm · Library entrance'),('correct','2:30 pm · Library entrance'),('place','2:30 pm · Lab entrance'),('unsure','I’m unsure')] %}<label class="option"><input required type="radio" name="confirm" value="{{value}}"> {{label}}</label>{% endfor %}
+      </fieldset>
+    {% else %}
+      <p class="diag-prompt">{{{'intro':'Introduce yourself to a new classmate. Ask them a question back.','intro_retry':'Try once more. Say who you are clearly, then ask your classmate a question.','question':'Your introduction is clear. Ask your classmate one question back.','ask':'You want to attend the robotics open day. Ask the volunteer what time it starts and where to meet.','task':'Explain a task you know well. Describe its goal, what you did and what happened.'}[phase]}}</p>
+      {% include 'voice.html' %}
+      <fieldset><legend>After speaking, tick what you included.</legend>
+        {% set checks=[('question','A question back')] if phase=='question' else [('intro','A clear introduction'),('question','A question back')] if first else [('time','A question about the time'),('place','A question about the place')] if phase=='ask' else [('goal','My goal'),('action','My action'),('result','The result')] %}
+        {% for key,label in checks %}<label class="option"><input type="checkbox" name="part" value="{{key}}"> {{label}}</label>{% endfor %}
+        <small>Leave a box empty if you missed that part.</small>
+      </fieldset>
+    {% endif %}
+    <button type="submit">{{'See my starting lesson' if step==3 else 'Hear the reply' if phase=='ask' else 'Continue'}}</button>
+  </form>
+</section>{% endblock %}

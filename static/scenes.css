@@ -1,0 +1,54 @@
+.scene{--tone:#274656;--wash:#dcebf2;margin:24px auto 52px;max-width:620px}.scene-classmate{--tone:#49338d;--wash:#eee5fc}.scene-event{--tone:#194e48;--wash:#d8ede2}.scene-canteen{--tone:#743728;--wash:#fae3d6}.scene-recruiter{--tone:#363e77;--wash:#e1e6fa}.scene-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px}.scene-nav a{text-decoration:none;font-weight:650}.scene-nav span{color:var(--muted)}.scene progress{accent-color:var(--tone);height:7px;margin:7px 0 14px}.scene-ticket{position:relative;isolation:isolate;overflow:hidden;background:var(--wash);color:var(--tone);padding:22px 18px;display:flex;align-items:center;gap:14px;border-radius:14px}.scene-ticket:after{content:'';position:absolute;z-index:-1;inset:0 0 0 62%;background:repeating-radial-gradient(circle at 140% 120%,transparent 0 9px,currentColor 10px,transparent 11px 17px);opacity:.14}.scene-ticket h1{font-size:clamp(29px,4.4vw,46px);max-width:18ch}.scene-ticket p,.scene .eyebrow{font:700 10px/1.5 'Space Mono',monospace;text-transform:uppercase;letter-spacing:1.25px;margin:0 0 5px;color:var(--tone)}.scene-symbol{width:45px;height:45px;flex:none;border-radius:12px;background:#ffffff8a;display:grid;place-items:center;font-size:25px}.dialogue,.scene-form,.scene-result{background:#fffefa;border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:12px}.speaker{display:flex;align-items:center;gap:10px}.speaker>span{background:var(--wash);color:var(--tone);width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700}.speaker small{display:block;font-size:12px}.dialogue audio,.private-recorder audio{width:100%;height:38px}.dialogue audio{margin:12px 0 2px}.dialogue summary{font-size:13px;color:var(--tone);cursor:pointer;padding-block:6px}.dialogue details p{margin:3px 0}.scene-form h2,.scene-result h2{font-size:clamp(23px,3.5vw,32px);letter-spacing:-.035em;line-height:1.16;margin:0 0 14px}.scene-form .option{font-size:15px;font-weight:500;display:flex;align-items:center;gap:9px;min-height:44px}.scene-form input{accent-color:var(--tone)}.scene-form textarea{resize:vertical}.scene-form .private-recorder{margin:10px 0;padding:0;background:transparent;gap:4px}.private-recorder button{font-size:14px;min-height:44px;padding:8px 14px}.private-recorder p{font-size:13px}.primary-turn,.scene-result .button{width:100%;background:var(--tone);margin-top:14px}.saved-note,.retry-note{padding:9px 14px;border-radius:8px;font-size:14px;margin:12px 0 0}.saved-note{background:#e5eedc}.saved-note b{color:#285f31}.retry-note{background:#fff1d5;margin:0 0 12px}.scene-result ul{padding-left:22px}.scene-result li{margin:10px 0}.scene-result .link{display:block;margin:12px auto;min-height:44px;text-decoration:underline}.scene-form .outline[hidden],audio[hidden]{display:none}.chapter a small{white-space:normal}@media(min-width:700px){.scene{margin-top:38px}.dialogue,.scene-form,.scene-result{padding:23px}.scene-ticket{padding:26px}}@media(prefers-reduced-motion:reduce){.scene *{animation:none!important;transition:none!important;scroll-behavior:auto}}
+
+.private-recorder [hidden], [data-written][hidden]{display:none!important}
+.private-recorder select{display:block;width:100%;max-width:100%;padding:10px;margin:6px 0;font:inherit}
+.private-recorder .option{line-height:1.4}
+.private-recorder input[type=checkbox]{width:18px;height:18px;flex:none}
+.private-recorder .link{text-decoration:underline;min-height:40px}
+button:disabled{opacity:.55;cursor:default}
+.teacher-talk audio{display:block;margin-top:8px;width:100%}
+.teacher-talk p{margin:0 0 15px}
+.teacher-talk h2{font-size:19px}
+.teacher-talk blockquote{margin:8px 0 14px}
+.teacher-review{margin:12px 0;padding:10px 14px;border:1px solid var(--line);border-radius:10px}
+.teacher-review summary{cursor:pointer;font-weight:600}
+.teacher-review[open] summary{margin-bottom:12px}
+.project-cards{display:grid;gap:15px;padding:0;margin:16px 0;list-style:none}
+.project-cards li{position:relative;display:grid;border-left:4px solid #614899;border-radius:7px;background:#f0eafb;padding:10px 14px;gap:2px}
+.project-cards li:nth-child(2){border-color:#1a7060;background:#e0f1e7}
+.project-cards li:nth-child(3){border-color:#9a621d;background:#f9edcf}
+.project-cards li+li:before{content:"↓";position:absolute;top:-19px;left:13px;color:#5c5b53;font-weight:bold}
+.teacher-talk .rule{font-size:20px;font-weight:600;color:var(--ink);line-height:1.35}
+.teacher-talk mark{background:#d9ef9d;color:#263520;padding:0 .12em;border-radius:3px}
+.teacher-talk .more{margin:12px 0;font-size:15px}
+.more summary{cursor:pointer;color:var(--violet);font-weight:600}
+.teacher-talk .narration{display:flex;align-items:end;gap:12px;border-top:1px solid var(--line);padding-top:10px}
+.narration audio{min-width:0;flex:1;height:40px}
+.narration label{font-size:12px}.narration select{display:block;font:inherit;font-size:14px;padding:4px;border-radius:6px;background:#fff}
+.assessment h1{font-size:clamp(32px,6vw,52px)}
+.assessment .diag-prompt,.dialogue .speech-line{font-size:18px;color:var(--ink)}
+.assessment .voice{margin:0}
+.assessment .option input[type=checkbox]{width:18px;height:18px;display:inline-block;margin:0 8px 0 0;vertical-align:middle}
+
+/* The listening page keeps the speaker and reply in reading order. */
+.scene{--tone:var(--forest);--wash:var(--mint);max-width:690px}
+.scene-ticket{background:var(--forest);color:#fff7e8;border-radius:9px}
+.scene-ticket:after{display:none}
+.scene-ticket p{color:#e8d8b9;font-family:var(--mono)}
+.scene-symbol{background:var(--peach);color:var(--ink);font:italic 24px var(--display);border-radius:50%}
+.scene-nav{min-height:44px}.scene-ticket h1{max-width:none}
+.dialogue{border:0;border-left:3px solid #c57d50;border-radius:0;background:#f2eadb}
+.scene-form,.scene-result{border-radius:9px}
+.scene-result,.complete{border-top:4px solid var(--forest);background:#edf3e9}
+.scene-form h2,.scene-result h2{font-size:clamp(26px,3vw,36px)}
+.teacher-review{border:0;border-block:1px solid var(--line);border-radius:0;padding:10px 0}
+.teacher-review summary,.more summary,.chapter summary{padding-block:7px}
+.teacher-talk mark{background:#fed2a5}
+.teacher-talk .rule{font-size:20px}
+.project-cards li:first-child{border-color:#8b745a;background:#f3ecdf}
+.narration select{min-height:40px}.teacher-talk .narration{align-items:center}
+.voice{border:1px solid var(--line);background:#edf1e8}
+.private-recorder input[type=checkbox]{display:inline-block;margin:0}
+.scene-form .private-recorder{border:0}
+.saved-note,.retry-note{animation:arrive .2s ease-out}
+@media(prefers-reduced-motion:reduce){.saved-note,.retry-note{animation:none}}

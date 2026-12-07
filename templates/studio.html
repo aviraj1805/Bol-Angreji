@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block body %}
+<section class="inner studio">
+  <div class="studio-intro">
+    <div><p class="eyebrow">{{paths[g.user.path]}}</p><h1>My studio</h1></div>
+    <div class="progress-count">{{done|length}} of {{total}} topic lessons completed
+      <progress aria-label="Topic lessons completed" value="{{done|length}}" max="{{total}}"></progress>
+    </div>
+  </div>
+  {% set suggested = g.user.start in scenes and g.user.start not in scene_done %}
+  <div class="feature">
+    <div><p class="eyebrow">{{'Recommended conversation' if suggested else 'Continue practising' if nxt!=none else 'Learning path'}}</p>
+    <h2>{{scenes[g.user.start].title if suggested else title(nxt) if nxt!=none else 'Your path is complete.' if active else 'Open your full path.'}}</h2></div>
+    {% if suggested %}<a class="button" href="{{url_for('conversation',i=g.user.start)}}">Start here →</a>
+    {% elif nxt!=none %}<a class="button" href="{{url_for('lesson',i=nxt)}}">Open lesson →</a>
+    {% elif not active %}<a class="button" href="/wallet">View checkout →</a>{% endif %}
+  </div>
+  {% if suggested %}<a class="studio-review" href="/diagnostic">Review placement</a>{% endif %}
+  <div class="library"><h2>Lesson library</h2><label hidden class="library-search">Find a lesson<input type="search" placeholder="Search lessons" aria-label="Search lessons"></label></div>
+  <p hidden role="status" id="library-status"></p>
+  <details class="chapter" open><summary>Starting conversations <small>{{scene_done|length}} completed</small></summary>
+    <div class="lessonlist">{% for i,scene in scenes.items() %}{% if i<N or g.user.path=='interview' %}
+      <a href="{{url_for('conversation',i=i)}}"><b>{{scene.title}}</b><small>{{'Completed (self-assessed turns)' if scene_done.get(i) else 'Completed' if i in scene_done else 'Open' if active or i==g.user.start else 'Purchase access'}}</small></a>
+    {% endif %}{% endfor %}</div>
+  </details>
+  {% for label,ids in [('English topics',range(N)),('Interview communication',range(N,total))] %}
+    <details class="chapter" {% if loop.first and not suggested %}open{% endif %}><summary>{{label}} <small>{{ids|length if ids|length else 'Locked'}}</small></summary>
+      {% if not ids|length %}<p>Available with English + Interview Communication.</p>{% endif %}
+      <div class="lessonlist">{% for i in ids %}
+        <a href="{{url_for('lesson',i=i)}}"><span class="num">{{'%02d'|format(loop.index)}}</span><b>{{title(i)}}</b><small>{{'Revise (self-assessed turns)' if done.get(i) and (active or i==g.user.start) else 'Revise' if i in done and (active or i==g.user.start) else 'Open' if active or i==g.user.start else 'Purchase access'}}</small></a>
+      {% endfor %}</div>
+    </details>
+  {% endfor %}
+</section><script defer src="/static/library.js"></script>{% endblock %}

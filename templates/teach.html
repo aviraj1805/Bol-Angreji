@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block page %}{{talk.title}}{% endblock %}
+{% block body %}
+<section class="narrow">
+  <a href="/studio">← My studio</a>
+
+  <p class="eyebrow">Worked example</p><h1>{{talk.title}}</h1>
+  <div class="panel stack">
+    {% include 'teacher_talk.html' %}
+    <form method="post">{{csrf()}}<button name="action" value="begin">Try it</button></form>
+  </div>
+</section>
+{% endblock %}

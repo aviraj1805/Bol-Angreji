@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block body %}<section class="narrow">
+<a href="/studio">← My studio</a>
+<h1>{{unit[0]}}</h1>
+{% if turn<prompts|length %}
+  <progress aria-label="Practice turns completed" value="{{turn}}" max="{{prompts|length}}"></progress>
+  {% include 'teacher_review.html' %}
+  {% if saved %}{% set last=saved[-1] %}
+    {% if not last.ok %}<p class="retry-note" role="alert"><b>Try again.</b> {{'Look again at the highlighted example.' if i<N and turn==0 else 'Give at least four words so your listener has some detail.'}}</p>
+    {% else %}<p class="saved-note" role="status">✓ {{'Self-assessed reply saved.' if last.self_assessed else 'Correct.' if i<N else 'Reply saved.'}}</p>{% endif %}
+  {% endif %}
+  <div class="panel stack"><p class="eyebrow">PRACTICE · {{turn+1}} OF {{prompts|length}}</p><h2>{{prompts[turn]}}</h2>
+    <form method="post" class="stack">{{csrf()}}<input type="hidden" name="turn" value="{{turn}}">
+      {% if i<N and turn==0 %}
+        {% for option in ([unit[4],unit[5]] if i%2 else [unit[5],unit[4]]) %}<label class="option"><input required type="radio" name="answer" value="{{option}}"> {{option}}</label>{% endfor %}
+      {% else %}
+        {% set check="I answered the prompt and included a specific detail." %}{% include 'spoken.html' %}
+        <label data-written>Your reply<textarea name="answer" required maxlength="3000" rows="3"></textarea></label>
+      {% endif %}
+      <button type="submit">{{'Check answer' if i<N and turn==0 else 'Save reply'}}</button>
+    </form>
+  </div>
+{% else %}
+  <div class="panel stack complete"><h2>Progress saved.</h2>
+    {% if saved|selectattr('self_assessed')|list %}<p>Self-assessed speaking practice completed.</p>{% endif %}
+    <details><summary>Review my answers</summary>
+    {% for row in saved %}<p><b>{{prompts[row.turn]}}</b></p><p>{{row.answer or 'Private voice reply · Self-assessed'}}</p>{% if row.answer and (i>=N or row.turn>0) %}<small>{{speaking_tip(i,row.answer)}}</small>{% endif %}{% endfor %}</details>
+    <a class="button" href="/studio">My studio →</a>
+    <form method="post" action="/revise/{{i}}">{{csrf()}}<button class="link">Practise again</button></form>
+  </div>
+{% endif %}</section>{% endblock %}

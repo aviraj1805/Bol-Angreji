@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#faf7f0">
+<title>{% block page %}{{ {'studio':'My studio','account':'Student account','path':'Learning paths','wallet':'Access & referrals','diagnostic':'Speaking check','invite':'Private invitation','lesson':'Lesson','placement':'Suggested start'}.get(request.endpoint,'English speaking studio') }}{% endblock %} · Bol Angreji</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%231d4137'/%3E%3Cpath d='M9 16v8m7-15v22m7-19v16m7-11v6' stroke='%23ffc486' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="{{url_for('static',filename='style.css')}}"><link rel="stylesheet" href="{{url_for('static',filename='scenes.css')}}">
+{% block head %}{% endblock %}<script defer src="{{url_for('static',filename='voice.js')}}"></script></head><body>
+{% macro csrf() %}<input type="hidden" name="csrf" value="{{session.csrf}}">{% endmacro %}
+{% macro mark() %}<span class="logo" aria-hidden="true">b.</span>{% endmacro %}
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><a class="brand" href="/" aria-label="Bol Angreji home">{{mark()}}Bol Angreji</a><nav aria-label="Main navigation">
+{% if g.user %}<a href="/studio">My studio</a>{% if config.PRIVATE_BETA %}<a href="/path">Learning paths</a>{% else %}<a href="/wallet">Access & referrals</a>{% endif %}<form action="/logout" method="post">{{csrf()}}<button class="link">Sign out</button></form>
+{% else %}<a href="/#method">Method</a><a href="/#paths">Curriculum</a><a class="button nav-action" href="/account">Sign in <span aria-hidden="true">↗</span></a>{% endif %}</nav></div></header>
+<main id="main">{% for msg in get_flashed_messages() %}<div class="notice" role="status">{{msg}}</div>{% endfor %}{% block body %}{% endblock %}</main>
+{% block footer %}<footer><b>Bol Angreji</b><span>English for engineering careers</span></footer>{% endblock %}</body></html>

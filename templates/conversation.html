@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block page %}{{scene.title}}{% endblock %}
+{% block body %}
+<section class="scene scene-{{scene.slug}}">
+  <div class="scene-nav"><a href="/studio">← My studio</a><span>{{step}} of {{scene.turns|length}} turns saved</span></div>
+  <progress aria-label="Conversation progress" value="{{step}}" max="{{scene.turns|length}}"></progress>
+  <div class="scene-ticket">
+    <span class="scene-symbol" aria-hidden="true">{{scene.initials}}</span>
+    <div><p>{{scene.setting}}</p><h1>{{scene.title}}</h1></div>
+  </div>
+  {% if current %}
+    {% include 'teacher_review.html' %}
+    {% if past %}<p class="saved-note" role="status"><b>✓</b> {{past[-1]}}</p>{% endif %}
+    <div class="dialogue">
+      <div class="speaker"><span>{{scene.initials}}</span><div><strong>{{scene.speaker}}</strong></div></div>
+      <audio controls preload="metadata" aria-label="Play or replay {{scene.speaker}}'s line" src="{{url_for('static',filename='dialogue/' ~ clip ~ '.mp3')}}"></audio>
+      <p class="speech-line">{{current.line}}</p>
+    </div>
+    <form method="post" class="scene-form">
+      {{csrf()}}<input type="hidden" name="step" value="{{step}}">
+
+      <h2 id="turn-heading">{{current.prompt}}</h2>
+      {% if feedback %}<p role="alert" class="retry-note"><strong>Try again.</strong> {{feedback}}</p>{% endif %}
+      {% set options=current.options %}
+      {% set personal_check=scene.slug=='recruiter' and step==1 %}
+      {% set check="Did I say what I personally did and give one specific detail?" if personal_check else current.accomplishment.replace('You ', 'I ',1).replace('your ', 'my ') %}
+      {% include 'spoken.html' %}
+      {% if current.options %}
+        <fieldset aria-labelledby="turn-heading">
+          {% for option in current.options %}<label class="option"><input type="radio" required name="answer" value="{{option}}"> {{option}}</label>{% endfor %}
+        </fieldset>
+      {% else %}
+        <label data-written for="reply">Your reply
+          <textarea id="reply" required name="answer" maxlength="1200" rows="2" placeholder="Type what you would say…">{{answer}}</textarea>
+        </label>
+      {% endif %}
+      <button class="primary-turn">{{'Finish conversation' if step==2 else 'Check my reply'}} →</button>
+    </form>
+  {% else %}
+    <div class="scene-result">
+      <h2>Progress saved.</h2>
+      <ul>{% for item in past %}<li>{{item}}</li>{% endfor %}</ul>
+      <a class="button" href="/studio">Return to my studio →</a>
+      <form method="post">{{csrf()}}<button class="link" name="restart" value="yes">Practise this conversation again</button></form>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
