@@ -42,4 +42,6 @@ Upload the new zip, run `python3.10 ~/bol-angreji-beta.zip`, install changed req
 
 ## Acceptance checks
 
-`python -m pytest -q` tests the learning flows and legacy payment simulator. `python demo/beta_check.py` tests the packaged beta over local HTTPS in phone-sized Chrome, including two installations against the same persistent data directory. These are separate from acceptance on the public domain. The deployed WSGI entry point always uses private-beta mode with commerce disabled.
+`python -m pytest -q` tests the learning flows, legacy payment simulator and release installer. `test_release.py` installs the bundle twice and checks preservation of database records, the invitation digest and the session key. `python tools/check_mobile_practice.py` checks the current question-level UI in phone-sized Chrome with a temporary database. Install `requirements-browser.txt` for that optional check. These are separate from acceptance on the public domain. The deployed WSGI entry point always uses private-beta mode with commerce disabled.
+
+For local development, run `python tools/local_invite.py` from the repository root to create a loopback-only invite against the app's local data directory. Production invitations must be issued using the HTTPS command above and shared privately. Never paste a live invitation into a public issue, screenshot or README.

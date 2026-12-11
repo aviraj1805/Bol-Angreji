@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block page %}{{topic.title}}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{url_for('static',filename='workbook.css')}}">{% endblock %}
+{% block body %}
+<section class="narrow workbook-page">
+<a href="/studio">← My studio</a><h1>{{topic.title}}</h1>
+<progress aria-label="Sections completed" max="{{topic.sections|length}}" value="{{section_complete|select|list|length}}"></progress>
+<p class="workbook-count">{{section_complete|select|list|length}} / {{topic.sections|length}} sections complete</p>
+<details><summary>Practice sections</summary><nav class="section-list" aria-label="Practice sections">{% for s in topic.sections %}<a href="{{url_for('lesson',i=i,section=loop.index0)}}" {% if loop.index0==section %}aria-current="step"{% endif %}>{{'✓ ' if section_complete[loop.index0] else ''}}{{s.display_title}}</a>{% endfor %}</nav></details>
+<details class="teacher-review"><summary>Revisit the explanation</summary>{% include 'teacher_talk.html' %}</details>
+{% if topic.source_theory %}<details class="module-reference"><summary>Module reference</summary>{% for paragraph in topic.source_theory %}<p>{{paragraph}}</p>{% endfor %}</details>{% endif %}
+<h2>{{activity.display_title}}</h2>
+{% if review_only %}<p>Reviewing incorrect answers. <a href="{{url_for('lesson',i=i,section=section)}}">Show all questions</a></p>{% if not mistakes %}<p role="status">No incorrect answers in this section.</p>{% endif %}{% elif mistakes %}<p><a href="{{url_for('lesson',i=i,section=section,review='mistakes')}}">Review mistakes ({{mistakes}})</a></p>{% endif %}
+{% for block in activity.blocks %}
+{% if block.type in ['moved_theory','source_duplicate'] %}{# Crosswalk retains moved references and duplicates. #}
+{% elif block.type!='question' %}<p class="source-{{block.type}}">{{block.text}}</p>
+{% else %}{% set q=block.question %}{% set result=saved.get(q.id) %}
+{% if not review_only or (result and result.status=='incorrect') %}
+<article class="panel question-card" id="{{q.id}}">
+<form method="post" action="{{url_for('lesson',i=i,section=section)}}#{{q.id}}" aria-labelledby="prompt-{{q.id}}">
+{{csrf()}}<input type="hidden" name="qid" value="{{q.id}}">
+<label id="prompt-{{q.id}}" {% if not q.options or q.kind=='matching' %}for="answer-{{q.id}}"{% endif %} class="question-prompt">{% if q.gap_number %}{{q.gap_before}}<mark>____ (gap {{q.gap_number}})</mark>{{q.gap_after}}{% else %}{{q.display_text}}{% endif %}</label>
+{% if q.source_text %}<details class="source-row"><summary>Original source {{'question' if q.source_correction else 'row'}}</summary><p>{{q.source_text}}</p>{% if not q.source_correction %}<small>These columns form a matching bank, not an answer key.</small>{% endif %}</details>{% endif %}
+{% if q.note %}<details class="answer-help" {% if q.source_correction or 'Enter the two gaps' in q.note %}open{% endif %}><summary>{{'Source correction' if q.source_correction else 'Answer guide'}}</summary><p>{{q.note}}</p></details>{% endif %}
+{% if q.options %}
+{% if q.kind=='matching' %}<select id="answer-{{q.id}}" name="answer" required><option value="">Match a word…</option>{% for option in q.options %}<option {% if result and result.answer==option %}selected{% endif %}>{{option}}</option>{% endfor %}</select>
+{% else %}<fieldset aria-labelledby="prompt-{{q.id}}"><legend class="sr-only">Choose your answer</legend>{% for option in q.options %}<label class="option"><input type="radio" name="answer" value="{{option}}" required {% if result and result.answer==option %}checked{% endif %}>{{option}}</label>{% endfor %}</fieldset>{% endif %}
+{% else %}<div data-written><textarea id="answer-{{q.id}}" name="answer" rows="2" maxlength="6000" aria-label="Your answer" required>{{result.answer if result and not result.answer.startswith('[Private') else ''}}</textarea></div>{% endif %}
+{% if q.key_status=='self_review' %}<div class="rubric"><b>Self-review</b><ul>{% for point in q.rubric %}<li>{{point}}</li>{% endfor %}</ul></div>
+{% if not q.options %}{% set check='I checked my response against these points.' %}{% set personal_check=true %}{% set single_review=true %}{% set options=[] %}{% include 'spoken.html' %}
+{% else %}<label class="self-check"><input name="reviewed" type="checkbox" value="yes" required> I checked my response against these points.</label>{% endif %}
+{% elif q.key_status=='review_required' %}<p class="workbook-note">Key unresolved. Save a draft; completion stays locked.</p>{% endif %}
+{% if result %}<div role="status" class="answer-feedback {{result.status}}">
+{% if result.status=='correct' %}<b>Correct.</b> Accepted answer{{'s' if q.answers|length>1 else ''}}: {{q.answers|join(' / ')}}{% elif result.status=='incorrect' %}<b>Try again.</b> Accepted answer{{'s' if q.answers|length>1 else ''}}: {{q.answers|join(' / ')}}
+{% elif result.status=='self_assessed' %}<b>Saved as self-assessed.</b>{% else %}<b>Draft saved · review pending.</b>{% endif %}
+{% if q.rule and result.status in ['correct','incorrect'] %}<p>{{q.rule}}</p>{% endif %}
+</div><details class="answer-help"><summary>Review record</summary><p>Attempt {{result.attempts}} · {{q.key_source}}{% if q.reviewer %}<br>{{q.reviewer}}{% endif %}</p></details>{% endif %}
+<button type="submit">{{'Retry answer' if result and result.status=='incorrect' else ('Check answer' if q.answers else 'Save response')}}</button>
+</form></article>{% endif %}{% endif %}{% endfor %}
+{% if section_complete[section] %}<p role="status">Section complete{{' · includes self-assessed work' if activity.questions|selectattr('key_status','equalto','self_review')|list else ''}}.</p>{% endif %}
+{% if section+1<topic.sections|length %}<a class="button" href="{{url_for('lesson',i=i,section=section+1)}}">Next section →</a>{% else %}<a class="button" href="/studio">My studio →</a>{% endif %}
+{% if all_done %}<p role="status">Chapter complete.</p>{% endif %}
+</section>
+{% endblock %}

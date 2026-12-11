@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block page %}{{unit[0]}}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{url_for('static',filename='workbook.css')}}">{% endblock %}
+{% block body %}
+<section class="narrow workbook-page">
+  <a href="/studio">← My studio</a>
+  <h1>{{unit[0]}}</h1>
+  {% if turn < sections|length %}
+    <progress aria-label="Workbook practice sections completed" value="{{turn}}" max="{{sections|length}}"></progress>
+    <p class="workbook-count">Practice {{turn + 1}} of {{sections|length}}</p>
+    {% with messages=get_flashed_messages() %}{% if messages %}<p class="saved-note" role="status">{{messages[-1]}}</p>{% endif %}{% endwith %}
+    <details class="teacher-review"><summary>Revisit the explanation</summary>{% include 'teacher_talk.html' %}</details>
+    {% set section=sections[turn] %}
+    <article class="panel stack workbook-card">
+      <p class="eyebrow">{{section.source_section}}</p>
+      <h2>{{section.title}}</h2>
+      {% if section.instruction %}<p class="workbook-instruction">{{section.instruction}}</p>{% endif %}
+      {% if section['items'] %}
+        <ol class="workbook-items">
+          {% for item in section['items'] %}<li>{{item}}</li>{% endfor %}
+        </ol>
+      {% endif %}
+      <p class="workbook-note">This source set is not automatically graded. Try every item, then compare your response with the rule and worked example.</p>
+      <form method="post" class="stack workbook-form">
+        {{csrf()}}<input type="hidden" name="turn" value="{{turn}}">
+        {% set check="I answered each item and checked it against the example." %}{% set options=[] %}
+        {% include 'spoken.html' %}
+        <div class="typed-reply stack" data-written>
+          <label>Your response<textarea name="answer" maxlength="6000" rows="4" placeholder="Type your responses in order, or use your microphone instead."></textarea></label>
+          <label class="self-check"><input type="checkbox" name="reviewed" value="yes"> I compared my typed response with the rule and example.</label>
+        </div>
+        <button type="submit">Save step and continue</button>
+      </form>
+    </article>
+  {% else %}
+    <div class="panel stack workbook-complete">
+      <p class="eyebrow">Saved progress</p>
+      <h2>All source practice sections are complete.</h2>
+      {% set completion=completed %}
+      <p>{{'Self-assessed progress: every response was reviewed by you.' if completion and completion.self_assessed else 'Practice progress saved. The app does not automatically grade these source sets.'}}</p>
+      <details><summary>Review the sections you completed</summary>
+        <ol>{% for section in sections %}<li><b>{{section.title}}</b> · {{'Self-assessed' if saved_steps.get(loop.index0) and saved_steps[loop.index0].self_assessed else 'Response saved'}}</li>{% endfor %}</ol>
+      </details>
+      <a class="button" href="/studio">My studio →</a>
+      <form method="post" action="/revise/{{i}}">{{csrf()}}<button class="link">Practise again</button></form>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

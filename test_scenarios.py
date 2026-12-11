@@ -25,11 +25,15 @@ def test_voice_contribution_and_credit(app):
 def test_topic_voice_fallback(app):
     c=enroll(app,'jay','english',(0,0,0))
     submit(c,'/lesson/0',action='begin')
-    assert submit(c,'/lesson/0',turn=0,mode='voice',reviewed='yes').status_code==400
-    submit(c,'/lesson/0',turn=0,answer='sensor')
-    page=submit(c,'/lesson/0',turn=1,mode='voice',reviewed='yes')
-    assert b'Self-assessed' in page.data and b'Progress saved' in page.data
-    assert b'Revise (self-assessed turns)' in c.get('/studio').data
+    url='/lesson/0?section=6'
+    assert submit(c,url,qid='T01-S07-I002',mode='voice').status_code==400
+    page=submit(c,url,qid='T01-S07-I002',mode='voice',reviewed='yes')
+    assert b'Saved as self-assessed.' in page.data
+    submit(c,'/logout')
+    submit(c,'/account',email='jay@example.org',password='sample-pass')
+    assert b'Saved as self-assessed.' in c.get(url).data
+    assert b'0 of 24' in c.get('/studio').data
+    assert submit(c,'/lesson/0?section=1',qid='T01-S02-I002',mode='voice',reviewed='yes').status_code==400
 
 @pytest.mark.parametrize('lesson,path,ratings,replies',[
     (0,'english',(0,1,2),("I'm Anu.","I enjoy robotics.","Yes, see you there after lunch!")),

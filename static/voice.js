@@ -36,10 +36,11 @@ document.querySelectorAll('.voice').forEach(box => {
   const toggle = box.querySelector('[data-type]');
   const submit = form?.querySelector('button:not([type=button])');
   const afterPlayback = box.hasAttribute('data-after-playback');
+  const sharedReview = box.hasAttribute('data-shared-review');
   const submitLabel = submit?.textContent;
   let played = false;
   let recorder, clip, timer;
-  const fallback = written ? 'You can type your reply below.' :
+  const fallback = written ? 'Type your reply in the answer box.' :
     mode ? 'Choose your response below.' : 'Speak aloud and continue with your own review.';
   function setMode(voice) {
     if (!mode) return;
@@ -49,7 +50,7 @@ document.querySelectorAll('.voice').forEach(box => {
       written.querySelector('textarea').disabled = voice;
     }
     if (toggle) toggle.textContent = voice ? 'Type instead' : 'Use my microphone';
-    review.hidden = !voice || !clip || (afterPlayback && !played);
+    review.hidden = voice ? (!clip || (afterPlayback && !played)) : !sharedReview;
     review.querySelector('input').disabled = review.hidden;
     if (submit) {
       submit.disabled = voice && review.hidden;
@@ -63,6 +64,7 @@ document.querySelectorAll('.voice').forEach(box => {
   });
   if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
     button.hidden = true;
+    setMode(false);
     status.textContent = 'Recording is unavailable here. ' + fallback;
     return;
   }

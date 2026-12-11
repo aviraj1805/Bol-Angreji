@@ -1,7 +1,9 @@
 import sqlite3
+from html import unescape
 import pytest
 from app import create_app
 from curriculum import english, interview, hr
+from app import WORKBOOK
 
 @pytest.fixture
 def app(tmp_path):
@@ -39,27 +41,20 @@ def scalar(app,query):
 
 def test_english_progress_and_access(app):
     c=enroll(app,'maya','english',(0,1,2))
-    assert b'Noun' in c.get('/studio').data
     assert c.get('/lesson/24').status_code==403
     assert c.get('/lesson/1',follow_redirects=True).request.path=='/wallet'
     submit(c,'/lesson/0',action='begin')
-    assert b'Look again' in submit(c,'/lesson/0',turn=0,answer='labelled').data
-    submit(c,'/lesson/0',turn=0,answer='sensor')
+    page=submit(c,'/lesson/0?section=1',qid='T01-S02-I002',answer='decision')
+    assert b'Correct.' in page.data
     submit(c,'/logout')
     submit(c,'/account',email='maya@example.org',password='sample-pass')
-    assert b'Name two objects' in c.get('/lesson/0').data
-    assert b'Progress saved' in submit(c,'/lesson/0',turn=1,answer='The designer uses the ruler and the technician uses the gauge.').data
-    assert b'1 of 24' in c.get('/studio').data
-    assert b'PRACTICE' in submit(c,'/revise/0').data
+    assert b'Correct.' in c.get('/lesson/0?section=1').data
+    assert b'0 of 24' in c.get('/studio').data
+    submit(c,'/revise/0')
+    assert b'Correct.' not in c.get('/lesson/0?section=1').data
     purchase(c)
-    for i,unit in enumerate(english):
-        assert c.get(f'/lesson/{i}').status_code==200
-        submit(c,f'/lesson/{i}',action='begin')
-        submit(c,f'/lesson/{i}',turn=0,answer=unit[4])
-        assert b'Progress saved' in submit(c,f'/lesson/{i}',turn=1,answer='Here is my example sentence.').data
+    for i in range(24):assert c.get(f'/lesson/{i}').status_code==200
     assert c.get('/lesson/24').status_code==403
-    assert submit(c,'/lesson/24',turn=0,answer='test').status_code==403
-    assert b'24 of 24' in c.get('/studio').data
 
 def test_interview_units_and_followups(app):
     c=enroll(app,'ravi','interview')

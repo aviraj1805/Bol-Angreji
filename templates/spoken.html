@@ -1,12 +1,12 @@
-<div class="voice private-recorder"{% if personal_check %} data-after-playback{% endif %}>
+<div class="voice private-recorder"{% if personal_check %} data-after-playback{% endif %}{% if single_review %} data-shared-review{% endif %}>
   <input name="mode" type="hidden" value="typed">
   <button type="button" class="outline" data-record>Record my reply</button>
   <p data-status role="status">Audio stays on this device.</p>
   <audio controls hidden aria-label="Replay your recording"></audio>
-  <div data-review hidden>
-    <label class="option"><input name="reviewed" type="checkbox" value="yes" disabled required>
+  <div data-review {% if not single_review %}hidden{% endif %}>
+    <label class="{{'self-check' if single_review else 'option'}}"><input name="reviewed" type="checkbox" value="yes" {% if not single_review %}disabled{% endif %} required>
       {{check}}</label>
-    <small>Saved as self-assessed. Your recording stays private.</small>
+    {% if not single_review %}<small>Saved as self-assessed. Your recording stays private.</small>{% endif %}
   </div>
   {% if not options %}<button type="button" class="link" data-type hidden>Type instead</button>{% endif %}
 </div>

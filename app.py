@@ -6,11 +6,15 @@ import sqlite3
 import time
 from functools import wraps
 from pathlib import Path
+import json
 from flask import Flask, abort, flash, g, redirect, render_template as render, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 from curriculum import english, interview
 from scenarios import SCENES, DECLINED, scene_turn, understood
 from teaching import chapter
+from practice_routes import question_lesson, completed_chapters, SCHEMA as QUESTION_SCHEMA
+
+WORKBOOK = json.loads((Path(__file__).resolve().parent / "workbook_data.json").read_text(encoding="utf-8"))["topics"]
 
 PATHS = {"english": "English Only", "interview": "English + Interview Communication"}
 N = len(english)
@@ -24,6 +28,8 @@ CREATE TABLE IF NOT EXISTS diagnostics(uid INTEGER PRIMARY KEY, phase TEXT DEFAU
 CREATE TABLE IF NOT EXISTS answers(uid INTEGER, step INTEGER, rating INTEGER, PRIMARY KEY(uid,step));
 CREATE TABLE IF NOT EXISTS practice(uid INTEGER, lesson INTEGER, turn INTEGER, answer TEXT, ok INTEGER, PRIMARY KEY(uid,lesson,turn));
 CREATE TABLE IF NOT EXISTS complete(uid INTEGER, lesson INTEGER, PRIMARY KEY(uid,lesson));
+CREATE TABLE IF NOT EXISTS workbook_practice(uid INTEGER, lesson INTEGER, step INTEGER, answer TEXT, self_assessed INTEGER NOT NULL DEFAULT 1, PRIMARY KEY(uid,lesson,step));
+CREATE TABLE IF NOT EXISTS workbook_complete(uid INTEGER, lesson INTEGER, self_assessed INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(uid,lesson));
 CREATE TABLE IF NOT EXISTS scene_answers(uid INTEGER, lesson INTEGER, turn INTEGER, answer TEXT, PRIMARY KEY(uid,lesson,turn));
 CREATE TABLE IF NOT EXISTS scene_completions(uid INTEGER, lesson INTEGER, PRIMARY KEY(uid,lesson));
 CREATE TABLE IF NOT EXISTS orders(id INTEGER PRIMARY KEY, uid INTEGER, ref INTEGER, price INTEGER, commission INTEGER, status TEXT, created TEXT DEFAULT CURRENT_TIMESTAMP, refunded TEXT);
@@ -65,10 +71,12 @@ def create_app(settings=None):
         raise ValueError("Set a positive whole-rupee price and a commission within the price.")
     with sqlite3.connect(app.config["DATABASE"]) as con:
         con.executescript(SCHEMA)
+        con.executescript(QUESTION_SCHEMA)
         con.execute("BEGIN IMMEDIATE")
         for table in ("scene_answers","scene_completions","practice","complete"):
             if "self_assessed" not in {row[1] for row in con.execute(f"PRAGMA table_info({table})")}:
                 con.execute(f"ALTER TABLE {table} ADD COLUMN self_assessed INTEGER NOT NULL DEFAULT 0")
+    con.close()
 
     def db():
         if "db" not in g:
@@ -307,7 +315,8 @@ def create_app(settings=None):
         if g.user["start"] is None:
             return go("assess")
         uid=g.user["id"]
-        done=dict(rows("SELECT lesson,self_assessed FROM complete WHERE uid=?",uid))
+        done=completed_chapters(db(),uid)
+        done.update(dict(rows("SELECT lesson,self_assessed FROM complete WHERE uid=? AND lesson>=?",uid,N)))
         total=N+(len(interview) if g.user["path"]=="interview" else 0)
         active=paid()
         start=g.user["start"]
@@ -389,6 +398,8 @@ def create_app(settings=None):
             if entry is not None:
                 return entry
             unit=english[i] if i<N else interview[i-N]
+            if i < N:
+                return question_lesson(db(),g.user['id'],i,talk,unit)
             prompts=[unit[3],unit[6]] if i<N else unit[2]
             saved=rows("SELECT * FROM practice WHERE uid=? AND lesson=? ORDER BY turn",uid,i)
             turn=next((j for j in range(len(prompts)) if j>=len(saved) or not saved[j]["ok"]),len(prompts))
@@ -423,7 +434,13 @@ def create_app(settings=None):
                 abort(403)
             if i!=g.user["start"] and not paid():
                 return go("wallet")
-            db().execute("DELETE FROM practice WHERE uid=? AND lesson=?",(g.user["id"],i))
+            if i < N:
+                db().execute("DELETE FROM question_progress WHERE uid=? AND lesson=?",(g.user["id"],i))
+                db().execute("DELETE FROM workbook_practice WHERE uid=? AND lesson=?",(g.user["id"],i))
+                db().execute("DELETE FROM workbook_complete WHERE uid=? AND lesson=?",(g.user["id"],i))
+            else:
+                db().execute("DELETE FROM practice WHERE uid=? AND lesson=?",(g.user["id"],i))
+                db().execute("DELETE FROM complete WHERE uid=? AND lesson=?",(g.user["id"],i))
         return go("lesson",i=i)
 
     @app.get("/wallet")

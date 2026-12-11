@@ -27,3 +27,20 @@ instance/
 htmlcov/
 dist/
 build/
+.publish/
+playwright-report/
+test-results/
+*.log
+*.zip
+*.wav
+*.mp4
+*.docx
+*.pdf
+
+# Local source renders (source-derived review material, not release assets)
+audit/source-rendered.pdf
+audit/pages/
+audit/source_blocks.json
+audit/rendered_pages.json
+audit/source_text.txt
+audit/unmapped_source.json
